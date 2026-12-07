@@ -1,0 +1,10 @@
+{
+  "name": "bayun-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  },
+  "engines": { "node": ">=24" }
+}

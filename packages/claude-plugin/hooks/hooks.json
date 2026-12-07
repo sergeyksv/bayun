@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v bayun >/dev/null 2>&1 || exit 0; bayun context --hook 2>/dev/null || echo 'bayun: workspace memory failed to load for this session (run `bayun context` in a terminal to see why). Mention this to the human once.'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

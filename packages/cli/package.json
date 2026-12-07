@@ -1,0 +1,27 @@
+{
+  "name": "@bayun/cli",
+  "version": "0.0.1",
+  "type": "module",
+  "bin": {
+    "bayun": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
+    "test": "node -e 0"
+  },
+  "dependencies": {
+    "@bayun/claude": "workspace:*",
+    "@bayun/core": "workspace:*",
+    "@bayun/dsh": "workspace:*",
+    "@bayun/opencode": "workspace:*",
+    "@bayun/pi": "workspace:*",
+    "@bayun/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^24"
+  }
+}

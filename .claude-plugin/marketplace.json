@@ -1,0 +1,16 @@
+{
+  "name": "bayun",
+  "owner": {
+    "name": "bayun"
+  },
+  "plugins": [
+    {
+      "name": "bayun",
+      "source": "./packages/claude-plugin",
+      "description": "Workspace memory from past agent sessions: recap, lore and dreams by bayun"
+    }
+  ],
+  "metadata": {
+    "description": "Local bayun marketplace"
+  }
+}

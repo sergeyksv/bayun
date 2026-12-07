@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bayun: shared memory for coding agents, and dreams about what you missed</title>
+<meta name="description" content="bayun keeps one memory for all your coding agents and, while you are away, sleeps on your sessions to bring back what you didn't think to write down.">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b675f; --line: #e4e0d8;
+    --card: #ffffff; --accent: #4a3f8f; --accent-soft: #efedf8; --code: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14131a; --fg: #e9e7f0; --muted: #9a96a8; --line: #2b2935;
+      --card: #1b1a22; --accent: #b3a8ff; --accent-soft: #24213a; --code: #201f28;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 0 24px 64px; }
+  a { color: var(--accent); }
+  header { padding: 72px 0 40px; }
+  .name { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 20px; font-weight: 700; letter-spacing: -.01em; }
+  .lead { font-size: 19px; color: var(--muted); margin: 0 0 28px; max-width: 680px; }
+  .tale { font-style: italic; color: var(--muted); font-size: 15px; margin: 0 0 28px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .btn.primary { background: var(--accent); color: var(--bg); }
+  .btn.ghost { border: 1px solid var(--line); color: var(--fg); }
+  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 16px; letter-spacing: -.01em; }
+  p { margin: 0 0 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .num { color: var(--accent); font-weight: 700; margin-right: 6px; }
+  .contrast { margin-top: 24px; padding: 16px 20px; background: var(--accent-soft); border-radius: 10px; font-size: 18px; }
+  .dreams { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+  .dreams li { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 16px; font-size: 16px; }
+  .tag { display: inline-block; font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 4px 6px; margin-right: 8px; vertical-align: 1px; }
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 10px; margin: 24px 0; }
+  .flow .card { text-align: center; }
+  .flow .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+  .flow b { display: block; margin-bottom: 4px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 16px 0; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+  ul.plain { padding-left: 20px; margin: 0 0 14px; }
+  ul.plain li { margin-bottom: 6px; }
+  footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 680px) {
+    .two { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { transform: rotate(90deg); justify-self: center; }
+    header { padding-top: 48px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="name">bayun</p>
+    <h1>Shared memory for your coding agents, and a sleep that finds what you didn't think to write down.</h1>
+    <p class="lead">You work on code with AI agents, and a lot of what matters happens in sessions: the agent is taught how to flash the board, a decision is argued out in chat, a workaround turns out to be permanent. Your attention is on the task, so most of it just goes by. bayun keeps it, and brings back what deserves a second look.</p>
+    <p class="tale">Kot Bayun is the cat from Slavic folklore who lulls people to sleep with his tales.</p>
+    <div class="actions">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn ghost" href="https://github.com/sergeyksv/bayun">GitHub</a>
+      <a class="btn ghost" href="https://github.com/sergeyksv/bayun/blob/main/DESIGN.md">Design</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Two things bayun does</h2>
+    <div class="two">
+      <div class="card">
+        <h3><span class="num">1</span>One memory for all your agents</h3>
+        <p>Every session of every agent is collected as it is. Each project gets a recap of where you are and lore of what is known, every fact linked to the message it came from. Claude Code today, opencode or a cheaper model next month: all start from the same memory.</p>
+      </div>
+      <div class="card">
+        <h3><span class="num">2</span>Dreams about what went unnoticed</h3>
+        <p>While you are away, bayun sleeps on the sessions, the way a brain consolidates the day at night, and writes proposals about what deserves attention, with the evidence. You decide what to do with them.</p>
+      </div>
+    </div>
+    <p class="contrast">Search helps you find what you already know to ask about.<br>Dreams bring up what you didn't think to ask.</p>
+  </section>
+
+  <section>
+    <h2>What a dream looks like</h2>
+    <p>Not always "write a doc". Some real ones:</p>
+    <ul class="dreams">
+      <li><span class="tag">skill</span>You explained the flashing procedure to the agent in two sessions, but it is not in the docs. Write a skill?</li>
+      <li><span class="tag">docs</span>OTA v4 changed the stable layout, but nothing describes the layout on its own. Add a section to docs/ota.md?</li>
+      <li><span class="tag">rule</span>You always ask to discuss a plan before coding. Make it a rule?</li>
+      <li><span class="tag">code</span>About a fifth of sleep's steps re-read output that was cut off. The model found an <code>awk</code> trick to read only the human's messages; put it in the sleep prompt?</li>
+      <li><span class="tag">question</span>Search missed an answer because it was filed under <code>rewind</code>, not "revert". Keep search lexical and say so, add stemming, or go semantic?</li>
+      <li><span class="tag">question</span>Lore says builds use toolchain 12, but last week's sessions use 13. Which is right?</li>
+    </ul>
+    <p style="margin-top:20px">A dream can lead to a doc, a skill, a code change, a personal setting, a discussion, or a deliberate decision to leave things as they are. bayun does not prescribe the outcome.</p>
+  </section>
+
+  <section>
+    <h2>Notice, decide, do: three separate jobs</h2>
+    <div class="flow">
+      <div class="card"><b>Sleep notices</b><p>A cheap model in a read-only sandbox, while you are away. It only proposes and shows evidence.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><b>You decide</b><p>Accept, or reject with a reason. Reasons teach sleep what you find useful.</p></div>
+      <div class="arrow">→</div>
+      <div class="card"><b>Your agent does it</b><p>It checks the current state of the repo and chooses how, with a stronger model if needed.</p></div>
+    </div>
+    <p>There is no new ritual. Ask the agent you already work with: <em>"let's go through the dreams"</em>. It reads them, opens the sources, notices which were done along the way or went stale, and discusses the rest with you. It changes a dream's status only when you say so.</p>
+    <p>Memory doesn't depend on the working agent's discipline either. Transcripts are collected from the agents' own logs whatever the model does, and knowledge is extracted by a separate process. A failed session, a forgetful agent or a switch of model doesn't lose what was learned.</p>
+  </section>
+
+  <section>
+    <h2>Knowledge should outlive the tools that found it</h2>
+    <p>Memory keeps its value: history, context, the reasons behind decisions. What bayun tries to shrink is how much of your project is known <em>only</em> through its memory. Once something is in docs, code, tests, <code>AGENTS.md</code>, rules or skills, it is reviewed, versioned and visible to everyone, and no longer depends on bayun, an agent or a model.</p>
+    <ul class="plain">
+      <li><b>The transcript is the source of truth.</b> recap and lore are a retelling with links back; they can be checked or rebuilt.</li>
+      <li><b>Plain markdown.</b> Open lore and read what the agent "knows"; fix it, review it.</li>
+      <li><b>Proposals, not actions.</b> Nothing changes your repo or your agents without your decision.</li>
+      <li><b>Local and simple.</b> Files and a timer. Memory is stored on your machine; only nap and sleep send text to the model API you choose.</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>Install</h2>
+    <p>Linux, Node 24+, git. Deep sleep also needs <code>bubblewrap</code>.</p>
+    <pre>curl -fsSL https://raw.githubusercontent.com/sergeyksv/bayun/main/install.sh | bash</pre>
+    <p>It builds bayun, asks for the model API key (DeepSeek by default; any OpenAI-compatible API or Anthropic works), installs plugins for Claude Code, dsh, opencode and pi if they are present, collects your existing history and starts a timer. Then keep working as usual.</p>
+    <pre>bayun status --all          # what is waiting in each workspace
+bayun search stable layout  # search lore and past sessions
+bayun dreams                # open proposals
+bayun ui                    # web UI: dreams with their evidence, lore, recap</pre>
+    <p>Full details in the <a href="https://github.com/sergeyksv/bayun#readme">README</a>.</p>
+  </section>
+
+  <footer>
+    bayun · MIT license · <a href="https://github.com/sergeyksv/bayun">github.com/sergeyksv/bayun</a>
+  </footer>
+</main>
+</body>
+</html>

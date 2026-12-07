@@ -1,0 +1,32 @@
+{
+  "name": "@bayun/pi",
+  "version": "0.0.1",
+  "description": "bayun for pi: the extension that puts the workspace recap into a session, and the harvester of pi sessions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/extension.ts",
+    "./import": {
+      "types": "./dist/import.d.ts",
+      "default": "./dist/import.js"
+    }
+  },
+  "pi": {
+    "extensions": ["./src/extension.ts"]
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@bayun/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^24"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@bayun/dsh",
+  "version": "0.0.1",
+  "description": "bayun integration for DeepSeek Harness: captures sessions into bayun memory and injects recap",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "default": "./client/client.js"
+    }
+  },
+  "files": [
+    "client",
+    "cordis.patch.yml",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.2.0 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "slots"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@bayun/core": "workspace:*",
+    "@bayun/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "@types/node": "^24"
+  }
+}

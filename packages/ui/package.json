@@ -1,0 +1,12 @@
+{
+  "name": "@bayun/ui",
+  "version": "0.0.1",
+  "description": "bayun web UI: dreams, lore, recap and the memory they link to",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -p tsconfig.json", "test": "node --test test/*.test.ts" },
+  "dependencies": { "@bayun/core": "workspace:*", "marked": "^16.0.0" },
+  "devDependencies": { "typescript": "^7.0.2", "@types/node": "^24" }
+}
